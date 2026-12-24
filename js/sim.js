@@ -1,5 +1,5 @@
 // 試合の中身。画面なし（node）でも動く。api.tick(n,dt) からも同じものを動かす
-import {CFG as C} from './cfg.js?v=2026-12-24b';
+import {CFG as C} from './cfg.js?v=2026-12-24c';
 const {w:TW,l:TL,net:NET,floor:FL}=C.table,R=C.ball.r,HZ=C.hitZ;
 export const STEP=1/120;
 const cl=(v,a,b)=>v<a?a:v>b?b:v,lp=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};

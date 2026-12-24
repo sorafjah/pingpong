@@ -1,5 +1,5 @@
 // 調整値はここにまとめる。長さは m、時間は秒（台の上面が y=0、自分が +z、相手が -z）
-export const VERSION='2026-12-24b';
+export const VERSION='2026-12-24c';
 export const CFG={
   table:{w:.7625,l:1.37,net:.16,floor:-.76}, // 横の半分・奥行きの半分・ネットの高さ・床
   ball:{r:.025,e:.88,g:9.8},                 // 本物よりほんの少し大きめ。e=台でのはね返り g=重力

@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {CFG,VERSION} from './cfg.js?v=2026-12-24b';import {Sim,STEP} from './sim.js?v=2026-12-24b';import {makeStage,makeRacket,makeArm,orient} from './stage.js?v=2026-12-24b';
-import {makeFx,kindOf,COL} from './fx.js?v=2026-12-24b';import {makeChar,poseChar,NAMES} from './chars.js?v=2026-12-24b';import {makeInput} from './input.js?v=2026-12-24b';
-import {se,unlock,setOn,isOn,suspend,hype} from './audio.js?v=2026-12-24b';
+import {CFG,VERSION} from './cfg.js?v=2026-12-24c';import {Sim,STEP} from './sim.js?v=2026-12-24c';import {makeStage,makeRacket,makeArm,orient} from './stage.js?v=2026-12-24c';
+import {makeFx,kindOf,COL} from './fx.js?v=2026-12-24c';import {makeChar,poseChar,NAMES} from './chars.js?v=2026-12-24c';import {makeInput} from './input.js?v=2026-12-24c';
+import {se,unlock,setOn,isOn,suspend,hype} from './audio.js?v=2026-12-24c';
 const $=q=>document.querySelector(q),cv=$('#c'),St=makeStage(cv),{S,cam,R}=St,fx=makeFx(S,St.glow),sim=new Sim(),demo={on:true,id:1e6,shot:0};
 const mine=makeRacket(0xe5372f,0x24242c),his=makeRacket(0x24242c,0xe5372f);const arm=makeArm();S.add(mine,his,arm); // 自分からは赤い面が見える
 for(const q of his.mats.slice(1,3))q.emissive.copy(q.color).multiplyScalar(.45); // 逆光でも面が見えるように
 const chars=[0,1,2].map(i=>{const c=makeChar(i);c.group.visible=false;S.add(c.group);return c});let ch=chars[0];const pickChar=i=>{chars.forEach((c,k)=>c.group.visible=k===i);ch=chars[i]};
-let ui='title',level=0,mode='match',frames=0,manual=false,T0=0,energy=0,mood=0,moodT=0,oSide=-1,shotN=0;
+let ui='title',level=0,mode='match',frames=0,manual=false,T0=0,energy=0,mood=0,moodT=0,shotN=0;
 const active=()=>ui==='play'&&!manual;
 // 画面の点 → 打つ面（z=hitZ）の位置
 const ray=new T.Vector3();const toWorld=(x,y)=>{ray.set(x/innerWidth*2-1,1-y/(cv.clientHeight||innerHeight)*2,.5).unproject(cam).sub(cam.position);const k=(CFG.hitZ-cam.position.z)/ray.z;return{x:cam.position.x+ray.x*k,y:cam.position.y+ray.y*k}};
@@ -33,18 +33,17 @@ function onEv(e){const quiet=demo.on;
   else if(e.k==='over'){ui='end';$('#tip').hidden=true;const w=e.w===0;$('#eT').textContent=w?'かち！':'まけちゃった…';$('#eT').className=w?'win':'';$('#eS').textContent=sim.score[0]+' − '+sim.score[1];$('#eR').textContent=sim.maxRally;$('#eM').textContent=w?(level<2?'つぎは「'+CFG.levels[level+1].name+'」に ちょうせん！':'さいきょうの とらに かった！'):'カーブで ぬくと かちやすいよ';mood=w?-1:1;moodT=0;w?se.win():se.lose();setTimeout(()=>{if(ui==='end')$('#end').hidden=false},manual?0:900)}
   if(e.k==='hit'||e.k==='point')$('#tip').hidden=true}
 // ---- 自分のラケット ----
-const rk={t:9,x:0,y:0,z:0,dx:0,dy:1,p:0,side:1,want:1},V=new T.Vector3(),TIP=new T.Vector3(),FACE=new T.Vector3(),HAND=new T.Vector3(),FROM=new T.Vector3();
+const rk={t:9,x:0,y:0,z:0,dx:0,dy:1,p:0},V=new T.Vector3(),TIP=new T.Vector3(),FACE=new T.Vector3(),HAND=new T.Vector3(),FROM=new T.Vector3();
 function strike(e){const s=sim.lastSw||{dx:0,dy:1};const l=Math.hypot(s.dx,s.dy)||1;Object.assign(rk,{t:0,x:e.x,y:e.y,z:e.z+.03,dx:e.soft?0:s.dx/l,dy:e.soft?.1:s.dy/l,p:e.pow})}
 const meHit0=sim.shotFrom.bind(sim);sim.shotFrom=(s,b,v)=>{sim.lastSw=s;return meHit0(s,b,v)};
 function racket(dt){const m=sim.me,P=sim.plan;let x=m.x,y=m.y,z=CFG.hitZ+.02;
   if(sim.phase==='rally'&&sim.ball.by===1&&P&&P.hit&&!sim.ball.fault&&!sim.passed){const l=P.hit.t-sim.t,d=P.hit.x-x;if(l<.4&&Math.abs(d)<sim.L.reach){const k=(1-Math.max(0,l)/.4)*(m.swing?.95:.45);x+=d*k;y+=(P.hit.y-y)*k}} // 近ければ すこし吸いつく
   if(sim.phase==='serve'&&sim.srv===0){x=sim.ball.x+(m.x-sim.ball.x)*.5;y=Math.min(y,.1);z=CFG.hitZ-.04}
   rk.t+=dt;
-  // 持ち手は体のほうへ。体より右ならフォア（先が右）、左ならバック（先が左）
-  if(x>.06)rk.want=1;else if(x<-.06)rk.want=-1;rk.side+=(rk.want-rk.side)*Math.min(1,dt*14);
-  TIP.set(.85*rk.side,.34+y*.2,-.42-.3*(1-Math.abs(rk.side)));FACE.set(-.14*rk.side,.34,1);
-  if(rk.t<.42){const a=Math.min(1,rk.t/.1),e=1-(1-a)**2,b=T.MathUtils.smoothstep(rk.t,.14,.42),r=.1+rk.p*.14;const X=rk.x+rk.dx*r*e,Y=rk.y+rk.dy*r*e,Z=rk.z-.1*e;x=X+(x-X)*b;y=Y+(y-Y)*b;z=Z+(z-Z)*b;const q=e*(1-b); // 打つ向きへ手首を返す。上に払うと面をかぶせ、下は上に向ける
-    TIP.x+=rk.dx*.45*q;TIP.y+=rk.dy*.6*q;FACE.y+=(-rk.dy*.55)*q;FACE.x+=rk.dx*.5*q}
+  // 持ち方はいつも同じ（手首を返さない）。持ち手は右下の うでのほう
+  TIP.set(-.75,.5,-.45);FACE.set(.14,.34,1);
+  if(rk.t<.42){const a=Math.min(1,rk.t/.1),e=1-(1-a)**2,b=T.MathUtils.smoothstep(rk.t,.14,.42),r=.1+rk.p*.14;const X=rk.x+rk.dx*r*e,Y=rk.y+rk.dy*r*e,Z=rk.z-.1*e;x=X+(x-X)*b;y=Y+(y-Y)*b;z=Z+(z-Z)*b;const q=e*(1-b); // 面の角度だけ少し変える。上に払うと かぶせ、下は上に向ける
+    FACE.y+=(-rk.dy*.45)*q;FACE.x+=rk.dx*.2*q}
   orient(mine,TIP,FACE);TIP.normalize();mine.position.set(x,y,z);
   HAND.set(0,-.19,0).applyQuaternion(mine.quaternion).add(mine.position);FROM.set(x*.7+.62,y*.5-.62,2.35);arm.set(HAND,TIP,FROM);
   const see=sim.phase==='rally'&&sim.ball.by===1&&sim.ball.z<CFG.hitZ&&rk.t>.42;for(const q of mine.mats){q.transparent=true;q.opacity+=((see?.62:1)-q.opacity)*Math.min(1,dt*12);q.depthWrite=true}
@@ -57,10 +56,9 @@ function opponent(dt,t){const o=sim.op,b=sim.ball,P=sim.plan;let x=o.x,y=.14,z=-
   if(sim.phase==='serve'&&sim.srv===1){x=b.x;y=.16;z=-1.6}ok.t+=dt;const q=1-Math.exp(-dt*22);ok.x0+=(x-ok.x0)*q;ok.y0+=(y-ok.y0)*q;ok.z0+=(z-ok.z0)*q;x=ok.x0;y=ok.y0;z=ok.z0;let sw=0,lift=0;
   if(ok.t<.36){const e=Math.min(1,ok.t/.08),bk=T.MathUtils.smoothstep(ok.t,.12,.36),X=ok.x+ok.s*.12*e,Y=ok.y+.1*e,Z=ok.z+.12*e;x=X+(x-X)*bk;y=Y+(y-Y)*bk;z=Z+(z-Z)*bk;lift=e*(1-bk);sw=ok.s*e*(1-bk)}
   if(mood&&sim.phase!=='rally'){y=mood>0?.75+Math.sin(moodT*9)*.1:-.1;z=-1.75}
-  if(oSide<0&&o.x<-.62)oSide=1;else if(oSide>0&&o.x>.62)oSide=-1; // 体は ラケットの横。はしでは反対がわに立つ
-  opponent.bx=(opponent.bx??.3)+((o.x-oSide*.3)-(opponent.bx??.3))*(1-Math.exp(-dt*9));
-  TIP.set(-oSide*.7+sw*.4,.62+lift*.3,.25);FACE.set(oSide*.18+sw*.4,.25-lift*.45,-1);orient(his,TIP,FACE);his.position.set(x,y,z);H.set(0,-.17,0).applyQuaternion(his.quaternion).add(his.position);
-  poseChar(ch,t,opponent.bx,o.vx,H,oSide,mood,moodT)}
+  opponent.bx=(opponent.bx??.3)+((o.x+.3)-(opponent.bx??.3))*(1-Math.exp(-dt*9));
+  TIP.set(-.7,.62+lift*.3,.25);FACE.set(-.18+sw*.3,.25-lift*.45,-1);orient(his,TIP,FACE);his.position.set(x,y,z);H.set(0,-.17,0).applyQuaternion(his.quaternion).add(his.position);
+  poseChar(ch,t,opponent.bx,o.vx,H,-1,mood,moodT)}
 // ---- 見本（タイトルのうしろ） ----
 function demoStep(){const b=sim.ball;if(sim.phase==='serve'&&sim.srv===0&&sim.wait>.7&&!sim.me.swing)sim.setSwing(++demo.id,Math.random()-.5,1,.3,true);
   if(sim.phase==='rally'&&b.by===1&&sim.plan.hit){const h=sim.plan.hit;sim.setRacket(sim.me.sx+(h.x-sim.me.sx)*.04,sim.me.sy+(h.y-.05-sim.me.sy)*.04);if(demo.shot!==sim.shotT&&sim.t>h.t-.1){demo.shot=sim.shotT;const c=Math.random();sim.setSwing(++demo.id,c<.3?-1:c<.6?1:(Math.random()-.5)*.6,1,.25+Math.random()*.35,true)}}}
