@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {CFG,VERSION} from './cfg.js?v=2026-12-24c';import {Sim,STEP} from './sim.js?v=2026-12-24c';import {makeStage,makeRacket,makeArm,orient} from './stage.js?v=2026-12-24c';
-import {makeFx,kindOf,COL} from './fx.js?v=2026-12-24c';import {makeChar,poseChar,NAMES} from './chars.js?v=2026-12-24c';import {makeInput} from './input.js?v=2026-12-24c';
-import {se,unlock,setOn,isOn,suspend,hype} from './audio.js?v=2026-12-24c';
+import {CFG,VERSION} from './cfg.js?v=2026-12-24d';import {Sim,STEP} from './sim.js?v=2026-12-24d';import {makeStage,makeRacket,makeArm,orient} from './stage.js?v=2026-12-24d';
+import {makeFx,kindOf,COL} from './fx.js?v=2026-12-24d';import {makeChar,poseChar,NAMES} from './chars.js?v=2026-12-24d';import {makeInput} from './input.js?v=2026-12-24d';
+import {se,unlock,setOn,isOn,suspend,hype} from './audio.js?v=2026-12-24d';
 const $=q=>document.querySelector(q),cv=$('#c'),St=makeStage(cv),{S,cam,R}=St,fx=makeFx(S,St.glow),sim=new Sim(),demo={on:true,id:1e6,shot:0};
 const mine=makeRacket(0xe5372f,0x24242c),his=makeRacket(0x24242c,0xe5372f);const arm=makeArm();S.add(mine,his,arm); // 自分からは赤い面が見える
 for(const q of his.mats.slice(1,3))q.emissive.copy(q.color).multiplyScalar(.45); // 逆光でも面が見えるように

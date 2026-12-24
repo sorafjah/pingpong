@@ -1,5 +1,5 @@
 // 会場・台・ラケット・カメラ
-import * as T from 'three';import {CFG} from './cfg.js?v=2026-12-24c';
+import * as T from 'three';import {CFG} from './cfg.js?v=2026-12-24d';
 const {w:TW,l:TL,net:NH,floor:FL}=CFG.table;
 export const tex=(w,h,f,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(...rep)}return t};
 export function makeStage(canvas){
@@ -17,9 +17,19 @@ export function makeStage(canvas){
   // ネット
   const nm=new T.MeshBasicMaterial({map:tex(512,64,(c,w,h)=>{c.clearRect(0,0,w,h);c.strokeStyle='#e8efff';c.lineWidth=1.6;for(let x=0;x<=w;x+=8){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}for(let y=0;y<=h;y+=8){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}}),transparent:true,opacity:.62,side:T.DoubleSide,depthWrite:false});
   add(new T.PlaneGeometry(TW*2+.28,NH),nm,0,NH/2,0,tb);add(box(TW*2+.28,.016,.008),std(0xffffff,.6),0,NH,0,tb);for(const x of[-1,1]){const q=add(box(.022,NH+.05,.03),leg,x*(TW+.14),NH/2-.02,0,tb);q.castShadow=true}
-  // まわりのフェンス（気が散らないよう無地）
-  const fm=std(0x1c2a5e,.85),fb=box(1.5,.56,.06);for(let i=-3;i<=3;i++){const q=add(fb,fm,i*1.56,FL+.28,-4.3);q.castShadow=true}for(const s of[-1,1])for(let i=0;i<5;i++){const q=add(fb,fm,s*3.5,FL+.28,-3.5+i*1.56);q.rotation.y=-s*Math.PI/2}
-  const crowd=()=>{};
+  // まわりの看板
+  // 看板も観客も 青の濃淡だけ（色がばらばらだと気が散る）
+  const pal=['#1d2c62','#1d2c62','#1d2c62','#1d2c62'],W=['ナイスラリー！','ピンポン','がんばれー！','カーブ！'];
+  const mk=(i)=>std(0xffffff,.75,{map:tex(512,192,(c,w,h)=>{c.fillStyle=pal[i%4];c.fillRect(0,0,w,h);c.fillStyle='#ffffff22';c.beginPath();c.moveTo(0,h);c.lineTo(w*.4,0);c.lineTo(w*.62,0);c.lineTo(w*.22,h);c.fill();c.fillStyle='#b9c6ee';c.font='700 66px "BIZ UDPGothic",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(W[i%4],w/2,h/2+4)})}),mats=[0,1,2,3].map(mk),bg=box(1.5,.56,.06);
+  for(let i=-3;i<=3;i++){const q=add(bg,mats[(i+7)%4],i*1.56,FL+.28,-4.3);q.castShadow=true}for(const s of[-1,1])for(let i=0;i<5;i++){const q=add(bg,mats[(i+(s>0?2:1))%4],s*3.5,FL+.28,-3.5+i*1.56);q.rotation.y=-s*Math.PI/2}
+  // 観客（うしろと左右の段）。まとめて1回で描く
+  const seats=[],row=(z,y,n,ang,cx)=>{for(let i=0;i<n;i++){const u=(i-(n-1)/2)*.62+(Math.random()-.5)*.16;seats.push(ang?{x:cx,y,z:-3+u+.9,r:ang}:{x:u,y,z,r:0})}};
+  const st=std(0x232c5e,.9);for(let r=0;r<5;r++){const y=FL+.42+r*.46,z=-5.1-r*.72;row(z,y,15+r,0,0);add(box(14,.46,.74),st,0,y-.62+.16,z);for(const s of[-1,1]){row(0,y,9,-s*Math.PI/2,s*(4.4+r*.72));add(box(.74,.46,8),st,s*(4.4+r*.72),y-.46,-2)}}
+  const N=seats.length,cols=[0x8d9ac4,0x7f8db8,0x98a4cc];
+  const face=tex(256,128,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);const X=w*.25;c.fillStyle='#22202a';for(const s of[-1,1]){c.beginPath();c.ellipse(X+s*11,h*.47,4,6,0,0,7);c.fill()}c.fillStyle='#e3c4cc';for(const s of[-1,1]){c.beginPath();c.ellipse(X+s*20,h*.57,5,3.5,0,0,7);c.fill()}c.fillStyle='#4a3a55';c.beginPath();c.ellipse(X,h*.6,5,6,0,0,7);c.fill()});
+  const bodyI=new T.InstancedMesh(new T.SphereGeometry(.25,12,9),new T.MeshLambertMaterial({color:0xffffff}),N),headI=new T.InstancedMesh(new T.SphereGeometry(.2,16,12),new T.MeshLambertMaterial({map:face}),N),C=new T.Color(),m4=new T.Matrix4(),q4=new T.Quaternion(),E=new T.Euler(),V=new T.Vector3(),SC=new T.Vector3(1,1.12,.9),O1=new T.Vector3(1,1,1);
+  seats.forEach((s,i)=>{s.ph=Math.random()*9;s.a=.6+Math.random()*.6;C.setHex(cols[Math.random()*cols.length|0]).multiplyScalar(.85);headI.setColorAt(i,C);C.setHex([0x34467c,0x3b4e86,0x2e3f72][Math.random()*3|0]).multiplyScalar(.75);bodyI.setColorAt(i,C)});bodyI.frustumCulled=headI.frustumCulled=false;S.add(bodyI,headI);
+  function crowd(t,h){for(let i=0;i<N;i++){const s=seats[i],j=Math.max(0,Math.sin(t*(5+h*4)*s.a+s.ph))*(.015+h*.2*s.a);E.set(0,s.r,Math.sin(t*2.2+s.ph)*(.05+h*.12));q4.setFromEuler(E);V.set(s.x,s.y+j,s.z);m4.compose(V,q4,SC);bodyI.setMatrixAt(i,m4);V.y+=.36;m4.compose(V,q4,O1);headI.setMatrixAt(i,m4)}bodyI.instanceMatrix.needsUpdate=headI.instanceMatrix.needsUpdate=true}crowd(0,0);
   // 天井のライト
   const gl=tex(128,128,(c)=>{const g=c.createRadialGradient(64,64,2,64,64,64);g.addColorStop(0,'#fff');g.addColorStop(.25,'#ffffff99');g.addColorStop(1,'#ffffff00');c.fillStyle=g;c.fillRect(0,0,128,128)});
   for(let i=-3;i<=3;i++){const s=new T.Sprite(new T.SpriteMaterial({map:gl,color:0xfff0cc,fog:false,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));s.position.set(i*1.7,3.6-Math.abs(i)*.12,-8.6);s.scale.setScalar(1.5);S.add(s)}

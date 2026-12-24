@@ -1,5 +1,5 @@
 // 指・マウス・キーボード → ラケットの位置と「はらい」
-import {CFG} from './cfg.js?v=2026-12-24c';
+import {CFG} from './cfg.js?v=2026-12-24d';
 export function makeInput(el,{toWorld,sim,active}){
   let id=0,cur=null,buf=[],pid=null,last={x:0,y:0};const S=CFG.swing,keys={};
   const unit=()=>Math.min(innerWidth,innerHeight*.62);

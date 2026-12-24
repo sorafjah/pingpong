@@ -1,5 +1,5 @@
 // 球・影・落ちる場所のしるし・線（軌跡）・火花
-import * as T from 'three';import {CFG} from './cfg.js?v=2026-12-24c';import {tex} from './stage.js?v=2026-12-24c';
+import * as T from 'three';import {CFG} from './cfg.js?v=2026-12-24d';import {tex} from './stage.js?v=2026-12-24d';
 const {w:TW,l:TL,floor:FL}=CFG.table,R=CFG.ball.r;
 export const COL={flat:0xffffff,curve:0xff4fb0,top:0xff9a2e,back:0x4fd8ff};
 export const kindOf=b=>Math.abs(b.curve)>.3?'curve':b.top>.6&&b.pow>.12?'top':b.back>.5?'back':'flat';
