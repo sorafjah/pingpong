@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#10163a">
+<title>くるっと！ピンポン</title>
+<meta name="description" content="ゆびで はらって うつ 3Dの たっきゅう。ななめに はらうと カーブで ぬける！">
+<meta property="og:title" content="くるっと！ピンポン"><meta property="og:image" content="https://sorafjah.github.io/pingpong/ogp.jpg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2026-12-24a">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}</script>
+</head>
+<body>
+<!-- build 2026-12-24a -->
+<canvas id="c"></canvas>
+<div id="hud" class="off">
+  <div id="score"><div class="tm a"><u id="v0"></u><i>じぶん</i><b id="s0">0</b></div><div class="tm b"><b id="s1">0</b><i id="on">あいて</i><u id="v1"></u></div></div>
+  <div id="bestB">さいこう <b id="best">0</b></div>
+  <div id="corner"><button id="help" aria-label="あそびかた">？</button><button id="snd" aria-label="おと">♪</button></div>
+  <div id="ral"><b id="rn">0</b><span>ラリー</span></div>
+  <div id="lab"></div><div id="pop"></div>
+  <div id="tip" hidden><p id="tipT"></p><div id="hand"><svg viewBox="-20 -20 40 40"><g transform="translate(0 0) scale(1)"><path d="M-3.5 -14 a3.6 3.6 0 0 1 7.2 0 V-3 l7 1.4 a5 5 0 0 1 4 5.4 L13 14 H-4 L-11 3 a3 3 0 0 1 4.6 -3.8 L-3.5 2 Z" fill="#ffe3c8" stroke="#1b2550" stroke-width="2" stroke-linejoin="round"/></g></svg></div></div>
+</div>
+<div id="ver"></div>
+
+<div id="title" class="ov"><div class="tcard">
+  <h1><span>くるっと！</span>ピンポン</h1>
+  <p class="sub">はらって うとう。ななめで カーブ！</p>
+  <div id="tl">
+    <button data-lv="0"><svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="18" fill="#f8c63f"/><path d="M24 9 q-6 -7 -1 -8 q3 1 1 8" fill="#fadc55"/><path d="M6.5 20 Q24 10 41.5 20 L41 15.5 Q24 5 7.5 15.5Z" fill="#ff5c8a"/><circle cx="17" cy="25" r="2.6"/><circle cx="31" cy="25" r="2.6"/><path d="M20 30 h8 l-4 6z" fill="#f5871f"/></svg><b>よわい</b><small>カーブなし</small></button>
+    <button data-lv="1"><svg viewBox="0 0 48 48"><circle cx="9" cy="12" r="7" fill="#33333a"/><circle cx="39" cy="12" r="7" fill="#33333a"/><circle cx="24" cy="26" r="18" fill="#fff" stroke="#33333a" stroke-width="1.2"/><path d="M7 20 Q24 10 41 20 L40.5 15.5 Q24 6 7.5 15.5Z" fill="#2f7fe0"/><ellipse cx="16.5" cy="26" rx="4.6" ry="6" fill="#33333a" transform="rotate(25 16.5 26)"/><ellipse cx="31.5" cy="26" rx="4.6" ry="6" fill="#33333a" transform="rotate(-25 31.5 26)"/><circle cx="17" cy="26" r="2" fill="#fff"/><circle cx="31" cy="26" r="2" fill="#fff"/><ellipse cx="24" cy="32" rx="3.4" ry="2.2"/></svg><b>ふつう</b><small>ときどき カーブ</small></button>
+    <button data-lv="2"><svg viewBox="0 0 48 48"><circle cx="9" cy="12" r="7" fill="#f39a2e"/><circle cx="39" cy="12" r="7" fill="#f39a2e"/><circle cx="24" cy="26" r="18" fill="#f39a2e"/><path d="M7 20 Q24 10 41 20 L40.5 15.5 Q24 6 7.5 15.5Z" fill="#e23b3b"/><path d="M11 22 l9 3 M37 22 l-9 3 M5.5 28 h6 M7 34 l6 -1.5 M42.5 28 h-6 M41 34 l-6 -1.5" stroke="#38281f" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="24" cy="35" rx="8.5" ry="6" fill="#fff3df"/><circle cx="17" cy="28" r="2.7"/><circle cx="31" cy="28" r="2.7"/><path d="M21 31.5 h6 l-3 3.6z" fill="#d9525e"/></svg><b>つよい</b><small>カーブが とくい</small></button>
+    <button data-lv="p" class="pr"><svg viewBox="0 0 48 48"><path d="M9 34 C14 8 34 8 39 34" fill="none" stroke="#1c8a7a" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 7"/><circle cx="9" cy="36" r="5" fill="#ffb02e"/><circle cx="39" cy="36" r="5" fill="#ffb02e"/><path d="M4 43 H44" stroke="#1c8a7a" stroke-width="4" stroke-linecap="round"/></svg><b>れんしゅう</b><small>ラリーが なんかい つづくかな</small></button>
+  </div>
+</div></div>
+
+<div id="how" class="ov" hidden><div class="card">
+  <div id="tabs"><button>うごかす</button><button>まわす</button><button>しるし</button></div>
+  <div class="pg">
+    <div class="g2">
+      <div class="bx"><svg viewBox="0 0 120 140" class="fig" aria-hidden="true"><rect width="120" height="140" rx="12" fill="#d9604a"/><path d="M40 14 H80 L103 82 H17 Z" fill="#1f6fcf" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M26 40 H94" stroke="#fff" stroke-width="5" opacity=".55"/><g><animateTransform attributeName="transform" type="translate" values="-26 0;26 0;-26 0" dur="2.8s" repeatCount="indefinite" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1"/><g transform="translate(60 84) rotate(0) scale(1)"><rect x="-2.6" y="8" width="5.2" height="13" rx="2.4" fill="#7a4526"/><circle r="11.5" fill="#e5372f" stroke="#fff" stroke-width="1.6"/></g><g transform="translate(60 124) scale(1.05)"><path d="M-3.5 -14 a3.6 3.6 0 0 1 7.2 0 V-3 l7 1.4 a5 5 0 0 1 4 5.4 L13 14 H-4 L-11 3 a3 3 0 0 1 4.6 -3.8 L-3.5 2 Z" fill="#ffe3c8" stroke="#1b2550" stroke-width="2" stroke-linejoin="round"/></g><path d="M60 106 V101" stroke="#fff" stroke-width="2" stroke-dasharray="2 2"/></g></svg><b><i>1</i>ゆびで うごかす</b><p>ラケットは ゆびの <ruby>上<rt>うえ</rt></ruby>に でる</p></div>
+      <div class="bx"><svg viewBox="0 0 120 140" class="fig" aria-hidden="true"><rect width="120" height="140" rx="12" fill="#d9604a"/><path d="M40 14 H80 L103 82 H17 Z" fill="#1f6fcf" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M26 40 H94" stroke="#fff" stroke-width="5" opacity=".55"/><ellipse cx="62" cy="66" rx="9" ry="4.4" fill="#ffffff40" stroke="#fff" stroke-width="1.8"/><circle r="4.4" fill="#fff" stroke="#1b2550"><animateMotion dur="2s" repeatCount="indefinite" keyPoints="0;.55;1;1" keyTimes="0;.42;.95;1" calcMode="linear" path="M56 14 Q58 6 62 65 Q64 44 62 78 Q58 30 50 18"/></circle><g><animateTransform attributeName="transform" type="translate" values="0 6;0 6;0 -20;0 6;0 6" keyTimes="0;.5;.66;.9;1" dur="2s" repeatCount="indefinite"/><g transform="translate(62 90) rotate(0) scale(1)"><rect x="-2.6" y="8" width="5.2" height="13" rx="2.4" fill="#7a4526"/><circle r="11.5" fill="#e5372f" stroke="#fff" stroke-width="1.6"/></g><g transform="translate(62 128) scale(1.05)"><path d="M-3.5 -14 a3.6 3.6 0 0 1 7.2 0 V-3 l7 1.4 a5 5 0 0 1 4 5.4 L13 14 H-4 L-11 3 a3 3 0 0 1 4.6 -3.8 L-3.5 2 Z" fill="#ffe3c8" stroke="#1b2550" stroke-width="2" stroke-linejoin="round"/></g></g></svg><b><i>2</i>きたら はらう！</b><p>シュッと はらって うちかえす</p></div>
+    </div>
+    <div class="ln"><svg viewBox="0 0 60 44" class="ic"><rect width="60" height="44" rx="8" fill="#1f6fcf"/><circle cx="30" cy="22" r="15" fill="#ffe14a88"><animate attributeName="r" values="11;17;11" dur=".7s" repeatCount="indefinite"/></circle><circle cx="30" cy="22" r="7" fill="#fff" stroke="#1b2550"/></svg><p><b>ボールが <ruby>光<rt>ひか</rt></ruby>ったら うちごろ。</b><br>はやく はらうと つよい ボールに</p></div>
+    <p class="nt">ゆびを あてておくだけでも、そっと かえせるよ</p>
+  </div>
+  <div class="pg" hidden>
+    <div class="g2 t">
+      <div class="bx c1"><svg viewBox="0 0 120 128" class="fig " aria-hidden="true"><rect width="120" height="128" rx="12" fill="#d9604a"/><path d="M40 22 H80 L103 96 H17 Z" fill="#1f6fcf" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M60 22 V96" stroke="#ffffff88" stroke-width="1.2"/><path d="M26 50 H94" stroke="#fff" stroke-width="5" opacity=".55"/><path d="M25 47.6 H95" stroke="#fff" stroke-width="1.8"/><path d="M60 92 C80 62 74 36 48 32 Q32 26 22 10" fill="none" stroke="#fff" stroke-width="5.8" stroke-linecap="round" opacity=".5"/><path d="M60 92 C80 62 74 36 48 32 Q32 26 22 10" fill="none" stroke="#ff4fb0" stroke-width="3.4" stroke-linecap="round" /><circle r="4.2" fill="#fff" stroke="#1b2550" stroke-width="1"><animateMotion dur="1.6s" repeatCount="indefinite" path="M60 92 C80 62 74 36 48 32 Q32 26 22 10" calcMode="linear"/></circle><g transform="translate(60 102) rotate(-28) scale(0.86)"><rect x="-2.6" y="8" width="5.2" height="13" rx="2.4" fill="#7a4526"/><circle r="11.5" fill="#e5372f" stroke="#fff" stroke-width="1.6"/></g><path d="M36 119 L19 99 M29 99 L19 98.5 L18.5 109" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 119 L19 99 M29 99 L19 98.5 L18.5 109" fill="none" stroke="#ff4fb0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>ひだり ななめ</b><p>ひだりへ <em>カーブ</em></p></div>
+      <div class="bx c1"><svg viewBox="0 0 120 128" class="fig " aria-hidden="true"><rect width="120" height="128" rx="12" fill="#d9604a"/><path d="M40 22 H80 L103 96 H17 Z" fill="#1f6fcf" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M60 22 V96" stroke="#ffffff88" stroke-width="1.2"/><path d="M26 50 H94" stroke="#fff" stroke-width="5" opacity=".55"/><path d="M25 47.6 H95" stroke="#fff" stroke-width="1.8"/><path d="M60 92 C40 62 46 36 72 32 Q88 26 98 10" fill="none" stroke="#fff" stroke-width="5.8" stroke-linecap="round" opacity=".5"/><path d="M60 92 C40 62 46 36 72 32 Q88 26 98 10" fill="none" stroke="#ff4fb0" stroke-width="3.4" stroke-linecap="round" /><circle r="4.2" fill="#fff" stroke="#1b2550" stroke-width="1"><animateMotion dur="1.6s" repeatCount="indefinite" path="M60 92 C40 62 46 36 72 32 Q88 26 98 10" calcMode="linear"/></circle><g transform="translate(60 102) rotate(28) scale(0.86)"><rect x="-2.6" y="8" width="5.2" height="13" rx="2.4" fill="#7a4526"/><circle r="11.5" fill="#e5372f" stroke="#fff" stroke-width="1.6"/></g><path d="M84 119 L101 99 M91 99 L101 98.5 L101.5 109" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 119 L101 99 M91 99 L101 98.5 L101.5 109" fill="none" stroke="#ff4fb0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>みぎ ななめ</b><p>みぎへ <em>カーブ</em></p></div>
+      <div class="bx c2"><svg viewBox="0 0 120 128" class="fig " aria-hidden="true"><rect width="120" height="128" rx="12" fill="#d9604a"/><path d="M40 22 H80 L103 96 H17 Z" fill="#1f6fcf" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M60 22 V96" stroke="#ffffff88" stroke-width="1.2"/><path d="M26 50 H94" stroke="#fff" stroke-width="5" opacity=".55"/><path d="M25 47.6 H95" stroke="#fff" stroke-width="1.8"/><path d="M60 92 Q60 -14 60 40 L60 12" fill="none" stroke="#fff" stroke-width="5.8" stroke-linecap="round" opacity=".5"/><path d="M60 92 Q60 -14 60 40 L60 12" fill="none" stroke="#ff9a2e" stroke-width="3.4" stroke-linecap="round" /><circle r="4.2" fill="#fff" stroke="#1b2550" stroke-width="1"><animateMotion dur="1.6s" repeatCount="indefinite" path="M60 92 Q60 -14 60 40 L60 12" calcMode="linear"/></circle><g transform="translate(60 102) rotate(0) scale(0.86)"><rect x="-2.6" y="8" width="5.2" height="13" rx="2.4" fill="#7a4526"/><circle r="11.5" fill="#e5372f" stroke="#fff" stroke-width="1.6"/></g><path d="M94 118 V96 M87 103 L94 95 L101 103" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M94 118 V96 M87 103 L94 95 L101 103" fill="none" stroke="#ff9a2e" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b><ruby>上<rt>うえ</rt></ruby>へ</b><p><em>トップスピン</em><br>はやく おちて のびる</p></div>
+      <div class="bx c3"><svg viewBox="0 0 120 128" class="fig " aria-hidden="true"><rect width="120" height="128" rx="12" fill="#d9604a"/><path d="M40 22 H80 L103 96 H17 Z" fill="#1f6fcf" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M60 22 V96" stroke="#ffffff88" stroke-width="1.2"/><path d="M26 50 H94" stroke="#fff" stroke-width="5" opacity=".55"/><path d="M25 47.6 H95" stroke="#fff" stroke-width="1.8"/><path d="M60 92 Q60 4 60 38 L60 24" fill="none" stroke="#fff" stroke-width="5.8" stroke-linecap="round" opacity=".5"/><path d="M60 92 Q60 4 60 38 L60 24" fill="none" stroke="#4fd8ff" stroke-width="3.4" stroke-linecap="round" /><circle r="4.2" fill="#fff" stroke="#1b2550" stroke-width="1"><animateMotion dur="1.6s" repeatCount="indefinite" path="M60 92 Q60 4 60 38 L60 24" calcMode="linear"/></circle><g transform="translate(60 102) rotate(0) scale(0.86)"><rect x="-2.6" y="8" width="5.2" height="13" rx="2.4" fill="#7a4526"/><circle r="11.5" fill="#e5372f" stroke="#fff" stroke-width="1.6"/></g><path d="M94 96 V118 M87 111 L94 119 L101 111" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M94 96 V118 M87 111 L94 119 L101 111" fill="none" stroke="#4fd8ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b><ruby>下<rt>した</rt></ruby>へ</b><p><em>したかいてん</em><br>ふわっと とんで とまる</p></div>
+    </div>
+  </div>
+  <div class="pg" hidden>
+    <div class="ln"><svg viewBox="0 0 60 44" class="ic"><rect width="60" height="44" rx="8" fill="#1f6fcf"/><ellipse cx="30" cy="28" rx="15" ry="7.5" fill="#ffffff45" stroke="#fff" stroke-width="2.4"/><ellipse cx="30" cy="28" fill="none" stroke="#ffffff90" stroke-width="2"><animate attributeName="rx" values="26;15" dur="1.3s" repeatCount="indefinite"/><animate attributeName="ry" values="13;7.5" dur="1.3s" repeatCount="indefinite"/></ellipse><circle cx="30" r="4.5" fill="#fff" stroke="#1b2550"><animate attributeName="cy" values="4;27" dur="1.3s" repeatCount="indefinite"/></circle></svg><p><b>まるい しるし</b><br>あいての ボールが おちる ところ</p></div>
+    <div class="ln"><svg viewBox="0 0 60 44" class="ic"><rect width="60" height="44" rx="8" fill="#1f6fcf"/><path d="M6 38 C14 12 32 8 54 10" fill="none" stroke="#ff4fb0" stroke-width="5" stroke-linecap="round"/><path d="M6 32 q5 6 8 -3 t8 -6 t9 -5 t10 0 t11 -4" fill="none" stroke="#ffd0ea" stroke-width="1.8"/><circle cx="54" cy="10" r="4.6" fill="#fff" stroke="#1b2550"/></svg><p><b><span class="pk">ピンクの せん</span></b><br>カーブ。はねた あとも まがるよ</p></div>
+    <div class="ln"><svg viewBox="0 0 60 44" class="ic"><rect width="60" height="44" rx="8" fill="#14224f"/><rect x="5" y="8" width="23" height="28" rx="5" fill="#2563e0"/><rect x="32" y="8" width="23" height="28" rx="5" fill="#d9362f"/><text x="16.5" y="30" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">7</text><text x="43.5" y="30" fill="#fff" font-size="21" font-weight="700" text-anchor="middle">6</text></svg><p><b>さきに 7てんで かち</b><br>サーブは 2ほんずつ こうたい</p></div>
+    <p class="nt pc">マウス：うごかして シュッと はらう<br>キーボード：やじるし＝うごかす　スペース＝うつ<br>Z・C＝カーブ　X＝したかいてん　Shift＝つよく</p>
+  </div>
+  <div class="bt2"><button class="go sub2" id="next">つぎへ</button><button class="go" id="start">はじめる</button></div>
+  <button id="quit" hidden>やめて さいしょの がめんへ</button>
+</div></div>
+
+<div id="end" class="ov" hidden><div class="card">
+  <h1 id="eT"></h1><div id="eS"></div><p class="er">いちばん ながい ラリー <b id="eR"></b> かい</p><p id="eM"></p>
+  <button class="go" id="again">もう1かい</button><button class="go sub2" id="back">あいてを えらぶ</button>
+</div></div>
+
+<div id="rot" class="ov" hidden><div class="card"><svg viewBox="0 0 60 60" id="rotI"><rect x="19" y="8" width="22" height="44" rx="4"/><path d="M8 20 A26 26 0 0 1 16 9 M16 9 l-6 0 M16 9 l0 6"/></svg><p><b>たてむきに してね</b></p><button class="go sub2" id="rotB">このまま あそぶ</button></div></div>
+<div id="err" class="ov" hidden><div class="card"><p><b>よみこめませんでした</b><br>もういちど ひらいてみてね</p></div></div>
+<script>window.addEventListener('error',function(){if(!window.__game)document.getElementById('err').hidden=false},true)</script>
+<script type="module" src="js/main.js?v=2026-12-24a"></script>
+</body>
+</html>
