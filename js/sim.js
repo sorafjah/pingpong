@@ -1,5 +1,5 @@
 // 試合の中身。画面なし（node）でも動く。api.tick(n,dt) からも同じものを動かす
-import {CFG as C} from './cfg.js?v=2026-12-24a';
+import {CFG as C} from './cfg.js?v=2026-12-24b';
 const {w:TW,l:TL,net:NET,floor:FL}=C.table,R=C.ball.r,HZ=C.hitZ;
 export const STEP=1/120;
 const cl=(v,a,b)=>v<a?a:v>b?b:v,lp=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -34,8 +34,8 @@ export class Sim{
     if(b.serve&&b.bounces===0){const s=b.serve,v=s.v2;b.vx=v.vx;b.vy=v.vy;b.vz=v.vz;b.ax=v.ax;b.g=s.g}
     else{const S=C.spin;b.vz*=.92*(1+(S.topZ-1)*b.top)*(1+(S.backZ-1)*b.back);
       b.vy=-b.vy*C.ball.e*(1+(S.topE-1)*b.top)*(1+(S.backE-1)*b.back);
-      b.vx+=Math.sign(b.curve)*C.curve.kick*Math.abs(b.curve);b.ax*=C.curve.after;b.g=Math.max(b.g*.9,5.6);
-      const d=b.vz>0?HZ-b.z:-HZ-b.z,t=d/b.vz;if(t>.05){const need=(.13+.5*b.g*t*t)/t;if(b.vy<need)b.vy=need;const hi=(.52+.5*b.g*t*t)/t;if(b.vy>hi)b.vy=hi}} // 低すぎ・高すぎを直して打ちやすくする
+      b.vx+=Math.sign(b.curve)*C.curve.kick*Math.abs(b.curve);b.ax*=C.curve.after;b.g=C.ball.g;
+      const d=b.vz>0?HZ-b.z:-HZ-b.z,t=d/b.vz;if(t>.05){const need=(.1+.5*b.g*t*t)/t;if(b.vy<need)b.vy=need;const hi=(.4+.5*b.g*t*t)/t;if(b.vy>hi)b.vy=hi}} // 低すぎ・高すぎを直して打ちやすくする
     b.y=R;b.bounces++}
   move(b,dt){b.vx+=b.ax*dt;b.vy-=b.g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;
     if(b.vy<0&&b.y<R&&b.y>R-.09&&Math.abs(b.x)<TW+R&&Math.abs(b.z)<TL+R)return 1;return 0}
@@ -49,11 +49,11 @@ export class Sim{
     const tx=cl(p.x*M.side+nx*M.aim*(1+.15*pw),-.64,.64),tz=-lp(.78,1.08,pw)+back*.12;
     return{tx,tz,T:lp(M.T[0],M.T[1],pw)*lp(1,S.topT,top)*lp(1,S.backT,back),g:lp(M.g[0],M.g[1],pw)*lp(1,S.topG,top)*lp(1,S.backG,back),
       bulge:cv*lp(M.bulge[0],M.bulge[1],pw),curve:cv,top,back,pow:pw}}
-  serveLaunch(by,sh){const b=this.ball,s=by===0?1:-1,z1=s*.82,x1=lp(b.x,sh.tx,.3),T1=.2;sh.T=Math.max(sh.T,.62)*.86; // 自分の台→相手の台 の2段。どちらも必ず入る
+  serveLaunch(by,sh){const b=this.ball,s=by===0?1:-1,z1=s*.82,x1=lp(b.x,sh.tx,.3),T1=.2;sh.T=Math.max(sh.T,.48)*.9; // 自分の台→相手の台 の2段。どちらも必ず入る
     const p1={x:x1,y:R,z:z1},v2=this.solve(p1,sh.tx,sh.tz,sh.T,sh.g,sh.bulge||0);
     const v=this.solve(b,x1,z1,T1,sh.g,(sh.bulge||0)*.12,false);b.vx=0;sh.serve={v2,g:sh.g};sh.v=v;this.launch(by,sh)}
   meHit(sw,soft){const b=this.ball,m=this.me;let sh;
-    if(soft)sh={tx:cl(b.x*.4+(this.rnd()-.5)*.3,-.5,.5),tz:-.85,T:1,g:5.8,pow:0,curve:0,top:0,back:0};else{sh=this.shotFrom(sw,b);m.used=sw.id}
+    if(soft)sh={tx:cl(b.x*.4+(this.rnd()-.5)*.3,-.5,.5),tz:-.85,T:.72,g:C.ball.g,pow:0,curve:0,top:0,back:0};else{sh=this.shotFrom(sw,b);m.used=sw.id}
     m.swing=null;this.afterMe(sh,soft)}
   afterMe(sh,soft){const b=this.ball;this.launch(0,sh);this.rally++;this.countRally();this.stop=sh.pow>.75?.05:0;
     this.emit('hit',{by:0,x:b.x,y:b.y,z:b.z,pow:sh.pow,curve:sh.curve,top:sh.top,back:sh.back,soft:!!soft});this.aiThink()}
@@ -66,13 +66,13 @@ export class Sim{
     let sh=this.aiShot(b.pow<.15&&this.rnd()<A.atk);
     if(this.rnd()<bad)sh=this.aiFault(sh);
     this.launch(1,sh);this.rally++;this.countRally();this.emit('hit',{by:1,x:b.x,y:b.y,z:b.z,pow:sh.pow,curve:sh.curve||0,top:sh.top||0,back:sh.back||0,fault:!!sh.fault});this.aiPlan=null;o.tx=0}
-  aiShot(atk){const A=this.L.ai,r=this.rnd,tx=(r()*2-1)*A.aim,q=r();let T=A.T+(r()*2-1)*A.rnd,g=lp(6,8.6,cl((.95-T)/.4,0,1)),sh={tx,tz:lp(.72,1.05,r()),T,g,top:0,back:0,curve:0,bulge:0,pow:cl((1-T)/.5,0,.7)};
-    if(atk){sh.T*=.8;sh.g*=1.25;sh.pow=.85;sh.top=.8;sh.tz=1.02}
+  aiShot(atk){const A=this.L.ai,r=this.rnd,tx=(r()*2-1)*A.aim,q=r();let T=A.T+(r()*2-1)*A.rnd,g=C.ball.g,sh={tx,tz:lp(.72,1.05,r()),T,g,top:0,back:0,curve:0,bulge:0,pow:cl((.72-T)/.35,0,.7)};
+    if(atk){sh.T*=.82;sh.g*=1.15;sh.pow=.85;sh.top=.8;sh.tz=1.02}
     else if(q<A.curve){const s=r()<.5?-1:1;sh.curve=s*(.6+.4*r());sh.bulge=sh.curve*A.bend;sh.tx=s*Math.abs(tx)*.75}
-    else if(q<A.curve+A.spin){if(r()<.55){sh.top=1;sh.g*=1.25}else{sh.back=1;sh.T*=1.12;sh.g*=.85}}
+    else if(q<A.curve+A.spin){if(r()<.55){sh.top=1;sh.g*=1.3}else{sh.back=1;sh.T*=1.14;sh.g*=.82}}
     return sh}
-  aiFault(sh){const b=this.ball;if(this.rnd()<.5){const T=.62,vz=-b.z/T,g=7;return{...sh,fault:'net',g,curve:0,v:{ax:0,vx:-b.x*.3/T,vz,vy:(.07-b.y+.5*g*T*T)/T,T}}}
-    const side=this.rnd()<.4;return{...sh,fault:'out',g:6,curve:0,v:this.solve(b,side?(b.x<0?1:-1)*1.02:b.x*.3,side?1:1.75,.95,6,0)}}
+  aiFault(sh){const b=this.ball;if(this.rnd()<.5){const T=.42,vz=-b.z/T,g=C.ball.g;return{...sh,fault:'net',g,curve:0,v:{ax:0,vx:-b.x*.3/T,vz,vy:(.07-b.y+.5*g*T*T)/T,T}}}
+    const side=this.rnd()<.4;return{...sh,fault:'out',g:C.ball.g,curve:0,v:this.solve(b,side?(b.x<0?1:-1)*1.02:b.x*.3,side?1:1.75,.6,C.ball.g,0)}}
   // ---- 進める ----
   tick(n=1,dt=STEP){for(let i=0;i<n;i++)this.step(dt)}
   step(dt){
@@ -85,7 +85,7 @@ export class Sim{
       if(this.srv===0){b.x+=(cl(m.x,-.6,.6)-b.x)*k;b.z=1.52;b.y=.31+Math.sin(this.t*3.4)*.018;const s=m.swing;
         if(this.wait>.35&&s&&this.t-s.t<.2&&this.ripe(s)){b.y=.24;const sh=this.shotFrom(s,b);m.used=s.id;m.swing=null;this.phase='rally';this.rally=1;this.serveLaunch(0,sh);this.stop=0;this.emit('hit',{by:0,x:b.x,y:b.y,z:b.z,pow:sh.pow,curve:sh.curve,top:sh.top,back:sh.back,serve:true});this.aiThink()}}
       else{const t=this.wait;b.x=o.x+.05;b.z=-1.52;b.y=.24+(t>.9?Math.max(0,Math.sin((t-.9)/.6*Math.PI))*.3:0);
-        if(t>1.5){b.y=.24;this.phase='rally';this.rally=1;const sh=this.aiShot(false);sh.T=Math.max(sh.T,.78);this.serveLaunch(1,sh);this.emit('hit',{by:1,x:b.x,y:b.y,z:b.z,pow:sh.pow,curve:sh.curve,top:sh.top,back:sh.back,serve:true})}}
+        if(t>1.5){b.y=.24;this.phase='rally';this.rally=1;const sh=this.aiShot(false);sh.T=Math.max(sh.T,.56);this.serveLaunch(1,sh);this.emit('hit',{by:1,x:b.x,y:b.y,z:b.z,pow:sh.pow,curve:sh.curve,top:sh.top,back:sh.back,serve:true})}}
       return}
     const pz=b.z,py=b.y;
     if(this.move(b,dt)){this.bounceBall(b);this.emit('bounce',{x:b.x,z:b.z,n:b.bounces,by:b.by,curve:b.curve})}

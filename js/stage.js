@@ -1,5 +1,5 @@
 // 会場・台・ラケット・カメラ
-import * as T from 'three';import {CFG} from './cfg.js?v=2026-12-24a';
+import * as T from 'three';import {CFG} from './cfg.js?v=2026-12-24b';
 const {w:TW,l:TL,net:NH,floor:FL}=CFG.table;
 export const tex=(w,h,f,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(...rep)}return t};
 export function makeStage(canvas){
@@ -38,8 +38,20 @@ export function makeStage(canvas){
     const tall=T.MathUtils.clamp((.75-a)/.3,0,1);cam.position.set(0,1.62+tall*.34,3.72+tall*.12);cam.lookAt(0,.06-tall*.02,-.05+tall*.12);
     const d=Math.hypot(cam.position.z-1.6,cam.position.y-.2),hw=.92,v=2*Math.atan(hw/d/a);cam.fov=Math.max(T.MathUtils.radToDeg(v),a>1?39:44);cam.updateProjectionMatrix();cam.updateMatrixWorld()}
   resize();return{R,S,cam,flash,crowd,resize,glow:gl}}
-export function makeRacket(front,back){const g=new T.Group(),w=new T.MeshStandardMaterial({color:0xd9a566,roughness:.6}),r=.118;
+export function makeRacket(front,back){const g=new T.Group(),w=new T.MeshStandardMaterial({color:0xd9a566,roughness:.6}),r=.1;
   const disc=(R,h,m,z)=>{const q=new T.Mesh(new T.CylinderGeometry(R,R,h,40),m);q.rotation.x=Math.PI/2;q.position.z=z;q.scale.set(1,1,1.08);q.castShadow=true;g.add(q);return q};
   disc(r,.014,w,0);const f=new T.MeshStandardMaterial({color:front,roughness:.45}),b=new T.MeshStandardMaterial({color:back,roughness:.45});disc(r*.965,.008,f,.011);disc(r*.965,.008,b,-.011);
   const nk=new T.Mesh(new T.CylinderGeometry(.018,.05,.07,16),w);nk.scale.z=.35;nk.position.y=-r-.018;nk.rotation.z=Math.PI;g.add(nk);const h=new T.Mesh(new T.CapsuleGeometry(.02,.1,6,12),new T.MeshStandardMaterial({color:0x7a4526,roughness:.7}));h.scale.z=.8;h.position.y=-r-.095;h.castShadow=true;g.add(h);
   g.mats=[w,f,b,h.material];return g}
+const BA=new T.Vector3(),BB=new T.Vector3(),BD=new T.Vector3(),UP=new T.Vector3(0,1,0);
+// tip=ラケットの先の向き、face=こちら向きの面の向き。持ち手は先の反対（体のほう）に来る
+const X=new T.Vector3(),Y=new T.Vector3(),Z=new T.Vector3(),M=new T.Matrix4();
+export function orient(obj,tip,face){Y.copy(tip).normalize();Z.copy(face).addScaledVector(Y,-face.dot(Y)).normalize();X.crossVectors(Y,Z);obj.quaternion.setFromRotationMatrix(M.makeBasis(X,Y,Z))}
+// 自分の手と前うで（画面の下からのびる）
+export function makeArm(){const g=new T.Group(),skin=new T.MeshStandardMaterial({color:0xeab28a,roughness:.65}),sleeve=new T.MeshStandardMaterial({color:0x2458c8,roughness:.8});
+  const cyl=(r1,r2,m)=>{const q=new T.Mesh(new T.CylinderGeometry(r1,r2,1,14),m);q.castShadow=true;g.add(q);return q},ball=(r,m,s)=>{const q=new T.Mesh(new T.SphereGeometry(r,14,12),m);if(s)q.scale.set(...s);q.castShadow=true;g.add(q);return q};
+  const fist=ball(.036,skin,[1,1.15,1]),wrist=cyl(.024,.031,skin),elbow=ball(.031,skin),fore=cyl(.036,.072,sleeve),thumb=ball(.017,skin,[1,1.6,1]);
+  const seg=(q,a,b)=>{BD.subVectors(b,a);const l=BD.length();q.position.copy(a).addScaledVector(BD,.5);q.scale.set(1,l,1);q.quaternion.setFromUnitVectors(UP,BD.normalize())};
+  g.set=(hand,tip,from)=>{fist.position.copy(hand);fist.quaternion.setFromUnitVectors(UP,BB.copy(tip).normalize());thumb.position.copy(hand).addScaledVector(BB,.045);thumb.position.z+=.02;thumb.quaternion.copy(fist.quaternion);
+    BA.copy(from).sub(hand);const l=BA.length();BA.divideScalar(l);const el=BB.copy(hand).addScaledVector(BA,Math.min(.17,l*.4));elbow.position.copy(el);seg(wrist,hand,el);seg(fore,el,from)};
+  return g}
